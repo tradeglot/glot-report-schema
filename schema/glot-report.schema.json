@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tradeglot.com/glot-report/1.0/glot-report.schema.json",
+  "title": "Glot backtest report 1.0",
+  "description": "Draft 0.1. Spec: spec/glot-report-1.0.md. In-sample and out-of-sample results are always both present (spec §18).",
+  "type": "object",
+  "required": [
+    "schema",
+    "runContract",
+    "program",
+    "data",
+    "costs",
+    "split",
+    "trials",
+    "segments",
+    "warnings",
+    "listable",
+    "listableMissing",
+    "generatedBy"
+  ],
+  "properties": {
+    "schema": { "const": "glot-report/1.0" },
+    "runContract": {
+      "type": "object",
+      "required": ["packageHash", "compilerVersion", "inputsHash", "datasetHash", "seed"],
+      "properties": {
+        "packageHash": { "$ref": "#/$defs/Sha256" },
+        "compilerVersion": { "type": "string" },
+        "inputsHash": { "$ref": "#/$defs/Sha256" },
+        "datasetHash": { "$ref": "#/$defs/Sha256" },
+        "seed": { "type": "integer" }
+      },
+      "additionalProperties": false
+    },
+    "program": {
+      "type": "object",
+      "required": ["name", "kind", "fill", "account", "calcOn", "inputs"],
+      "properties": {
+        "name": { "type": "string" },
+        "kind": { "enum": ["strategy", "expert"] },
+        "fill": { "enum": ["pine", "mt5"] },
+        "processOnClose": { "type": "boolean", "default": false },
+        "account": { "enum": ["netting", "hedging"] },
+        "calcOn": { "enum": ["close", "tick"] },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number", "boolean"] }
+        },
+        "converted": { "enum": ["pine-v4", "pine-v5", "pine-v6", "mql4", "mql5"] }
+      },
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "dataset",
+        "license",
+        "symbol",
+        "timeframe",
+        "from",
+        "to",
+        "priceBasis",
+        "volumeKind",
+        "spread"
+      ],
+      "properties": {
+        "dataset": { "type": "string" },
+        "license": { "type": "string" },
+        "symbol": { "type": "string", "pattern": "^TG:" },
+        "timeframe": { "type": "string" },
+        "from": { "$ref": "#/$defs/Time" },
+        "to": { "$ref": "#/$defs/Time" },
+        "priceBasis": { "enum": ["bid", "last"] },
+        "volumeKind": { "enum": ["tick", "real"] },
+        "spread": { "enum": ["data", "modeled"] }
+      },
+      "additionalProperties": false
+    },
+    "costs": {
+      "type": "object",
+      "required": ["included"],
+      "properties": {
+        "included": { "type": "boolean" },
+        "commission": { "type": "string" },
+        "spread": { "type": "string" },
+        "slippage": { "type": "string" },
+        "swap": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "split": {
+      "type": "object",
+      "required": ["mode", "inSamplePct", "outOfSamplePct", "gapBars", "ranges"],
+      "properties": {
+        "mode": { "enum": ["tail", "blocks"] },
+        "inSamplePct": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 100 },
+        "outOfSamplePct": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 100 },
+        "gapBars": { "type": "integer", "minimum": 0 },
+        "ranges": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["segment", "from", "to"],
+            "properties": {
+              "segment": { "enum": ["in_sample", "out_of_sample"] },
+              "from": { "$ref": "#/$defs/Time" },
+              "to": { "$ref": "#/$defs/Time" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "trials": { "type": "integer", "minimum": 1 },
+    "segments": {
+      "type": "object",
+      "required": ["inSample", "outOfSample"],
+      "properties": {
+        "inSample": { "$ref": "#/$defs/Metrics" },
+        "outOfSample": { "$ref": "#/$defs/Metrics" },
+        "full": { "$ref": "#/$defs/Metrics" }
+      },
+      "additionalProperties": false
+    },
+    "walkForward": {
+      "type": "object",
+      "required": ["windows", "anchored", "wfe", "perWindow"],
+      "properties": {
+        "windows": { "type": "integer", "minimum": 1 },
+        "anchored": { "type": "boolean" },
+        "wfe": { "type": ["number", "null"] },
+        "perWindow": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["index", "trainFrom", "testFrom", "testTo", "trials", "metrics"],
+            "properties": {
+              "index": { "type": "integer", "minimum": 1 },
+              "trainFrom": { "$ref": "#/$defs/Time" },
+              "testFrom": { "$ref": "#/$defs/Time" },
+              "testTo": { "$ref": "#/$defs/Time" },
+              "trials": { "type": "integer", "minimum": 1 },
+              "metrics": { "$ref": "#/$defs/Metrics" }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "monteCarlo": {
+      "type": "object",
+      "required": [
+        "method",
+        "runs",
+        "seed",
+        "confidencePct",
+        "basis",
+        "netProfit",
+        "maxDrawdown",
+        "probabilityOfRuin"
+      ],
+      "properties": {
+        "method": { "enum": ["shuffle", "bootstrap", "skip"] },
+        "runs": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "seed": { "type": "integer" },
+        "confidencePct": { "type": "number" },
+        "basis": { "enum": ["r", "pnl"] },
+        "netProfit": { "$ref": "#/$defs/Percentiles" },
+        "maxDrawdown": { "$ref": "#/$defs/Percentiles" },
+        "probabilityOfRuin": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "repaintCheck": {
+      "type": "object",
+      "required": ["status", "checkedBars", "diffs"],
+      "properties": {
+        "status": { "enum": ["pass", "warn", "fail"] },
+        "checkedBars": { "type": "integer", "minimum": 0 },
+        "diffs": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": ["time", "kind"],
+            "properties": {
+              "time": { "$ref": "#/$defs/Time" },
+              "kind": { "enum": ["signal", "plot", "variable"] },
+              "historyValue": { "type": ["string", "null"] },
+              "realtimeValue": { "type": ["string", "null"] },
+              "variable": { "type": "string" }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "tests": {
+      "type": "object",
+      "required": ["count", "passed"],
+      "properties": {
+        "count": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string", "pattern": "^GLT-[A-Z][0-9]{4}$" },
+          "message": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "trades": { "type": "array", "items": { "$ref": "#/$defs/ClosedTrade" } },
+    "frames": {
+      "type": "array",
+      "items": { "type": "object", "required": ["frame", "schema", "rows"] }
+    },
+    "listable": { "type": "boolean" },
+    "listableMissing": {
+      "type": "array",
+      "items": { "enum": ["out_of_sample", "trials", "repaint_check", "tests_min_3"] },
+      "uniqueItems": true
+    },
+    "generatedBy": {
+      "type": "object",
+      "required": ["engineVersion", "at"],
+      "properties": { "engineVersion": { "type": "string" }, "at": { "$ref": "#/$defs/Time" } },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Time": { "type": "integer", "description": "Unix milliseconds UTC" },
+    "Sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "Money": {
+      "type": "object",
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "string", "pattern": "^-?[0-9]+(\\.[0-9]+)?$" },
+        "currency": { "type": "string", "pattern": "^[A-Z0-9]{3,5}$" }
+      },
+      "additionalProperties": false
+    },
+    "Ratio": { "type": ["number", "null"] },
+    "Percentiles": {
+      "type": "object",
+      "required": ["p5", "p50", "p95"],
+      "properties": {
+        "p5": { "$ref": "#/$defs/Money" },
+        "p50": { "$ref": "#/$defs/Money" },
+        "p95": { "$ref": "#/$defs/Money" }
+      },
+      "additionalProperties": false
+    },
+    "Metrics": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "trades",
+        "netProfit",
+        "grossProfit",
+        "grossLoss",
+        "profitFactor",
+        "winRate",
+        "expectancyMoney",
+        "maxDrawdown",
+        "maxDrawdownPct",
+        "sharpe",
+        "sortino"
+      ],
+      "properties": {
+        "from": { "$ref": "#/$defs/Time" },
+        "to": { "$ref": "#/$defs/Time" },
+        "trades": { "type": "integer", "minimum": 0 },
+        "netProfit": { "$ref": "#/$defs/Money" },
+        "grossProfit": { "$ref": "#/$defs/Money" },
+        "grossLoss": { "$ref": "#/$defs/Money" },
+        "profitFactor": { "$ref": "#/$defs/Ratio" },
+        "winRate": { "$ref": "#/$defs/Ratio" },
+        "avgWin": { "$ref": "#/$defs/Money" },
+        "avgLoss": { "$ref": "#/$defs/Money" },
+        "avgWinLossRatio": { "$ref": "#/$defs/Ratio" },
+        "expectancyR": { "$ref": "#/$defs/Ratio" },
+        "expectancyMoney": { "$ref": "#/$defs/Money" },
+        "maxDrawdown": { "$ref": "#/$defs/Money" },
+        "maxDrawdownPct": { "$ref": "#/$defs/Ratio" },
+        "recoveryFactor": { "$ref": "#/$defs/Ratio" },
+        "sharpe": { "$ref": "#/$defs/Ratio" },
+        "sortino": { "$ref": "#/$defs/Ratio" },
+        "ulcerIndex": { "$ref": "#/$defs/Ratio" },
+        "longestLosingStreak": { "type": "integer", "minimum": 0 },
+        "cagr": { "$ref": "#/$defs/Ratio" },
+        "calmar": { "$ref": "#/$defs/Ratio" },
+        "timeInMarket": { "$ref": "#/$defs/Ratio" },
+        "avgHoldingBars": { "type": ["number", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "ClosedTrade": {
+      "type": "object",
+      "required": [
+        "id",
+        "symbol",
+        "side",
+        "qty",
+        "entry_price",
+        "exit_price",
+        "entry_time",
+        "exit_time",
+        "pnl",
+        "commission",
+        "swap",
+        "bars_held",
+        "exit_cause"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "position_key": { "type": "string" },
+        "symbol": { "type": "string" },
+        "side": { "enum": ["buy", "sell"] },
+        "qty": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?$" },
+        "entry_price": { "type": "string" },
+        "exit_price": { "type": "string" },
+        "entry_time": { "$ref": "#/$defs/Time" },
+        "exit_time": { "$ref": "#/$defs/Time" },
+        "sl": { "type": ["string", "null"] },
+        "tp": { "type": ["string", "null"] },
+        "pnl": { "$ref": "#/$defs/Money" },
+        "pnl_r": { "$ref": "#/$defs/Ratio" },
+        "commission": { "$ref": "#/$defs/Money" },
+        "swap": { "$ref": "#/$defs/Money" },
+        "mae": { "$ref": "#/$defs/Money" },
+        "mfe": { "$ref": "#/$defs/Money" },
+        "bars_held": { "type": "integer", "minimum": 0 },
+        "exit_cause": {
+          "enum": [
+            "sl",
+            "tp",
+            "trailing",
+            "manual",
+            "reverse",
+            "risk",
+            "kill_switch",
+            "margin_call",
+            "end_of_data"
+          ]
+        },
+        "reason": { "type": ["string", "null"] },
+        "exit_reason": { "type": ["string", "null"] },
+        "tag": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "schema": "glot-report/1.0",
+  "runContract": {
+    "packageHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "compilerVersion": "0.1.0",
+    "inputsHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "datasetHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "seed": 1
+  },
+  "program": {
+    "name": "Gold Breakout",
+    "kind": "strategy",
+    "fill": "mt5",
+    "processOnClose": false,
+    "account": "netting",
+    "calcOn": "close",
+    "inputs": {
+      "len": 20
+    }
+  },
+  "data": {
+    "dataset": "tg-sample-fx-2024",
+    "license": "LicenseRef-tradeglot-sample",
+    "symbol": "TG:FX:XAUUSD",
+    "timeframe": "M15",
+    "from": 1704067200000,
+    "to": 1735689600000,
+    "priceBasis": "bid",
+    "volumeKind": "tick",
+    "spread": "data"
+  },
+  "costs": {
+    "included": true,
+    "commission": "per_lot 7.00 USD per side",
+    "spread": "from_data, fallback 0.30",
+    "slippage": "volatility k=0.05",
+    "swap": "none"
+  },
+  "split": {
+    "mode": "tail",
+    "inSamplePct": 70,
+    "outOfSamplePct": 30,
+    "gapBars": 50,
+    "ranges": [
+      {
+        "segment": "in_sample",
+        "from": 1704067200000,
+        "to": 1726185600000
+      },
+      {
+        "segment": "out_of_sample",
+        "from": 1726185600000,
+        "to": 1735689600000
+      }
+    ]
+  },
+  "trials": 1,
+  "segments": {
+    "inSample": {
+      "from": 1704067200000,
+      "to": 1726185600000,
+      "trades": 84,
+      "netProfit": {
+        "amount": "1240.50",
+        "currency": "USD"
+      },
+      "grossProfit": {
+        "amount": "3910.20",
+        "currency": "USD"
+      },
+      "grossLoss": {
+        "amount": "2669.70",
+        "currency": "USD"
+      },
+      "profitFactor": 1.46,
+      "winRate": 0.48,
+      "expectancyMoney": {
+        "amount": "14.77",
+        "currency": "USD"
+      },
+      "maxDrawdown": {
+        "amount": "610.30",
+        "currency": "USD"
+      },
+      "maxDrawdownPct": 0.058,
+      "sharpe": 1.12,
+      "sortino": 1.61,
+      "longestLosingStreak": 5
+    },
+    "outOfSample": {
+      "from": 1726185600000,
+      "to": 1735689600000,
+      "trades": 31,
+      "netProfit": {
+        "amount": "-120.40",
+        "currency": "USD"
+      },
+      "grossProfit": {
+        "amount": "1105.60",
+        "currency": "USD"
+      },
+      "grossLoss": {
+        "amount": "1226.00",
+        "currency": "USD"
+      },
+      "profitFactor": 0.9,
+      "winRate": 0.42,
+      "expectancyMoney": {
+        "amount": "-3.88",
+        "currency": "USD"
+      },
+      "maxDrawdown": {
+        "amount": "455.10",
+        "currency": "USD"
+      },
+      "maxDrawdownPct": 0.044,
+      "sharpe": null,
+      "sortino": null,
+      "longestLosingStreak": 6
+    }
+  },
+  "repaintCheck": {
+    "status": "pass",
+    "checkedBars": 24768,
+    "diffs": []
+  },
+  "tests": {
+    "count": 3,
+    "passed": 3
+  },
+  "warnings": [],
+  "listable": true,
+  "listableMissing": [],
+  "generatedBy": {
+    "engineVersion": "0.1.0",
+    "at": 1764730000000
+  }
+}
