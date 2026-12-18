@@ -1,6 +1,6 @@
 # glot-report-schema: rules for AI agents and developers
 
-Open glot-report 1.0 format: the spec, the JSON Schema, a sample report and a TypeScript validator. Every reader of Glot backtest results (Studio, CLI, MCP server, marketplace, partner exports) uses this format.
+Open glot-report format (1.1, additive over 1.0): the spec, the JSON Schema, sample reports and a TypeScript validator. Every reader of Glot backtest results (Studio, CLI, MCP server, marketplace, partner exports) uses this format.
 
 ## Commands
 
