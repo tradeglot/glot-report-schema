@@ -1,0 +1,15 @@
+# Changelog
+
+All changes to the glot-report format, its schema and the `@tradeglot/report-schema` validator. The format follows the versioning rule of the [spec](spec/glot-report-1.0.md) §5: 1.x only adds optional fields and enum values.
+
+## 1.1 (draft)
+
+- `warnings[].count`: optional integer, at least 1, how many times the warning code fired in the run; absent means 1.
+- `data.defaults`: optional map of setting name to string value, the run defaults the engine applied because the caller stated none (spec §2.1). Costs never appear: they have no default.
+- `data.path`: optional `bar`, `m1` or `ticks`, the price path inside a bar that the fill model walked (spec §2.2).
+- `schema` accepts `glot-report/1.1`; a document that uses any 1.1 field must write it. Every 1.0 document stays valid.
+- New example `examples/report-sample-1.1.json`; validator types and tests for the new fields.
+
+## 1.0 (draft 0.1)
+
+- First draft of the format, the JSON Schema, a sample report and the TypeScript validator.

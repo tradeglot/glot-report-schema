@@ -33,12 +33,14 @@ The schema refuses reports that hide how a result was made:
 
 ## What is in this repository
 
-| Path                                                               | Content                                                                                            | License    |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ---------- |
-| [`spec/glot-report-1.0.md`](spec/glot-report-1.0.md)               | The specification: rules, structure, metric names                                                  | CC BY 4.0  |
-| [`schema/glot-report.schema.json`](schema/glot-report.schema.json) | JSON Schema (draft 2020-12)                                                                        | Apache 2.0 |
-| [`examples/report-sample.json`](examples/report-sample.json)       | A sample report with made-up numbers that shows the format                                         | Apache 2.0 |
-| [`packages/report-schema`](packages/report-schema)                 | `@tradeglot/report-schema`: `validateReport()` (schema plus listability rule) and TypeScript types | Apache 2.0 |
+| Path                                                                 | Content                                                                                            | License    |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------- |
+| [`spec/glot-report-1.0.md`](spec/glot-report-1.0.md)                 | The specification (format 1.1, additive over 1.0): rules, structure, metric names                  | CC BY 4.0  |
+| [`schema/glot-report.schema.json`](schema/glot-report.schema.json)   | JSON Schema (draft 2020-12)                                                                        | Apache 2.0 |
+| [`examples/report-sample.json`](examples/report-sample.json)         | A sample report with made-up numbers that shows the format                                         | Apache 2.0 |
+| [`examples/report-sample-1.1.json`](examples/report-sample-1.1.json) | The same made-up report using the 1.1 fields (warning counts, run defaults, bar path)              | Apache 2.0 |
+| [`CHANGELOG.md`](CHANGELOG.md)                                       | Format and validator changes by version                                                            | Apache 2.0 |
+| [`packages/report-schema`](packages/report-schema)                   | `@tradeglot/report-schema`: `validateReport()` (schema plus listability rule) and TypeScript types | Apache 2.0 |
 
 ```ts
 import { validateReport } from "@tradeglot/report-schema";

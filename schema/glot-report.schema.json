@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tradeglot.com/glot-report/1.0/glot-report.schema.json",
-  "title": "Glot backtest report 1.0",
-  "description": "Draft 0.1. Spec: spec/glot-report-1.0.md. In-sample and out-of-sample results are always both present (spec §18).",
+  "title": "Glot backtest report 1.1",
+  "description": "Draft 0.1. Validates glot-report 1.0 and 1.1 documents (1.1 only adds optional fields). Spec: spec/glot-report-1.0.md. In-sample and out-of-sample results are always both present (spec §18).",
   "type": "object",
   "required": [
     "schema",
@@ -19,7 +19,7 @@
     "generatedBy"
   ],
   "properties": {
-    "schema": { "const": "glot-report/1.0" },
+    "schema": { "enum": ["glot-report/1.0", "glot-report/1.1"] },
     "runContract": {
       "type": "object",
       "required": ["packageHash", "compilerVersion", "inputsHash", "datasetHash", "seed"],
@@ -72,7 +72,17 @@
         "to": { "$ref": "#/$defs/Time" },
         "priceBasis": { "enum": ["bid", "last"] },
         "volumeKind": { "enum": ["tick", "real"] },
-        "spread": { "enum": ["data", "modeled"] }
+        "spread": { "enum": ["data", "modeled"] },
+        "path": {
+          "enum": ["bar", "m1", "ticks"],
+          "description": "1.1. Price path inside a bar that the fill model walked (spec §2.2): bar = the bar's own four points, m1 = ticks simulated from M1 bars, ticks = real ticks; the coarsest path any bar used."
+        },
+        "defaults": {
+          "type": "object",
+          "description": "1.1. Run defaults the engine applied because the caller stated none, by setting name (spec §2.1). Costs never appear: they have no default.",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+          "additionalProperties": { "type": "string" }
+        }
       },
       "additionalProperties": false
     },
@@ -213,7 +223,13 @@
         "required": ["code", "message"],
         "properties": {
           "code": { "type": "string", "pattern": "^GLT-[A-Z][0-9]{4}$" },
-          "message": { "type": "string" }
+          "message": { "type": "string" },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "description": "1.1. How many times this code fired in the run; absent means 1."
+          }
         },
         "additionalProperties": false
       }
