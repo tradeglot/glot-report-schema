@@ -5,7 +5,7 @@
 
 **One honest JSON document per backtest run: in-sample and out-of-sample results, trials, costs and exact money.**
 
-[![Status](https://img.shields.io/badge/status-draft%200.1-lightgrey)](#status)
+[![Status](https://img.shields.io/badge/version-1.1-0b1f3a)](#status)
 [![License](https://img.shields.io/badge/license-Apache%202.0%20%7C%20CC%20BY%204.0-blue)](LICENSE)
 [![Part of TradeGlot](https://img.shields.io/badge/part%20of-TradeGlot-0b1f3a)](https://github.com/tradeglot)
 
@@ -18,7 +18,7 @@ One JSON document describes one Glot backtest run. Glot Studio, the `glot backte
 
 <a id="status"></a>
 
-> **Status: draft 0.1, in development.** Glot is not released yet. Field names may change until 1.0 is frozen together with the Glot Engine Protocol.
+> **Versions 1.0 and 1.1, stable.** Field names, types and rules are fixed; 1.x only adds optional fields and enum values ([versions](spec/glot-report-1.0.md#5-versions)). The Glot engine writes 1.0 unless asked for 1.1. Glot Studio is in beta. Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Honest by construction
 
@@ -64,7 +64,7 @@ Trading involves risk of loss. A backtest describes the past on the data it was 
 
 ## Part of the Glot language project
 
-Glot is the trading language of [TradeGlot](https://tradeglot.com), the platform that connects traders' accounts, code and AI tools in one place. Glot brings Pine Script and MQL ideas into one deterministic, AI-friendly language; try it in [Glot Studio (Beta)](https://studio-preview.tradeglot.com/). Everything here is in development and may change before 1.0.
+Glot is the trading language of [TradeGlot](https://tradeglot.com), the platform that connects traders' accounts, code and AI tools in one place. Glot brings Pine Script and MQL ideas into one deterministic, AI-friendly language; try it in [Glot Studio (Beta)](https://studio-preview.tradeglot.com/). Each repository states its own version and status.
 
 <details>
 <summary>All open repositories</summary>

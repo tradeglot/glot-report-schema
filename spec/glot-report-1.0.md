@@ -1,19 +1,19 @@
-# glot-report-schema 1.1 (draft 0.1)
+# glot-report 1.1
 
-Status: draft for review · 2026-12-03 · Freezes together with Glot Engine Protocol 1.0 · Sources: [spec](https://github.com/tradeglot/glot-spec/blob/main/spec/glot-spec-0.3.md) §18 (honest backtesting), [`ml-and-testing.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/ml-and-testing.md) §6 (configuration, split, walk-forward, Monte Carlo, repaint check, costs, metrics), [`data-and-trading.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/data-and-trading.md) §5.4 (`ClosedTrade`) · Schema: [glot-report.schema.json](../schema/glot-report.schema.json) · Examples: [report-sample.json](../examples/report-sample.json) (1.0), [report-sample-1.1.json](../examples/report-sample-1.1.json) (1.1) · Changes: [CHANGELOG.md](../CHANGELOG.md)
+Status: **stable** (1.0 and 1.1) · 2026-12 · Sources: [spec](https://github.com/tradeglot/glot-spec/blob/main/spec/glot-spec-1.0.md) §18 (honest backtesting), [`ml-and-testing.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/ml-and-testing.md) §6 (configuration, split, walk-forward, Monte Carlo, repaint check, costs, metrics), [`data-and-trading.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/data-and-trading.md) §5.4 (`ClosedTrade`) · Schema: [glot-report.schema.json](../schema/glot-report.schema.json) · Examples: [report-sample.json](../examples/report-sample.json) (1.0), [report-sample-1.1.json](../examples/report-sample-1.1.json) (1.1) · Changes: [CHANGELOG.md](../CHANGELOG.md)
 
-> **Draft.** Glot is in development and field names may change until 1.0 is frozen. A sample report is made-up data that shows the format; it is not a result of any real strategy.
+> Field names, types and rules in this document are fixed; 1.x only adds (§5). A sample report is made-up data that shows the format; it is not a result of any real strategy.
 
 This file describes glot-report 1.1. Version 1.1 only adds optional fields to 1.0 (§5); every valid 1.0 document is a valid 1.1 document. The file name keeps `1.0` so existing links stay valid.
 
-One JSON document describes one backtest run. The Glot Studio report screen, the `glot backtest` command, the Glot MCP server (`get_backtest`) and, later, marketplace listings all read this document. A third party can render or check a report without the engine.
+One JSON document describes one backtest run. The Glot Studio report screen, the `glot backtest` command, the Glot MCP server (`get_backtest`) and later marketplace listings all read this document. A third party can render or check a report without the engine.
 
 ## 1. Rules the schema enforces
 
-1. **In-sample and out-of-sample always together.** `segments.inSample` and `segments.outOfSample` are both required; a report with only one cannot validate ([spec](https://github.com/tradeglot/glot-spec/blob/main/spec/glot-spec-0.3.md) §18). `costs.included = false` must be stated, never implied ([`ml-and-testing.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/ml-and-testing.md) §6.2).
+1. **In-sample and out-of-sample always together.** `segments.inSample` and `segments.outOfSample` are both required; a report with only one cannot validate ([spec](https://github.com/tradeglot/glot-spec/blob/main/spec/glot-spec-1.0.md) §18). `costs.included = false` must be stated, never implied ([`ml-and-testing.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/ml-and-testing.md) §6.2).
 2. **Trials are counted.** `trials` is required (1 when nothing was optimized).
 3. **Exact money.** Every money value is `{ "amount": "<decimal>", "currency": "<ISO 4217 or crypto code>" }`. Amounts are decimal strings with the currency's minor units. Ratios are JSON numbers; `na` is `null` (for example profit factor with no losing trade).
-4. **Run contract.** `runContract` identifies the exact run (Glot Engine Protocol §8). Two reports with the same run contract are identical except `generatedBy`.
+4. **Run contract.** `runContract` identifies the exact run (Glot Engine Protocol §8). `inputsHash` covers the inputs and every other setting that can change a result, such as costs, capital, range and split. Two reports with the same run contract state identical results; only `generatedBy`, the report version and labels such as `data.dataset` may differ.
 5. **Listability.** `listable` is computed by the engine: `true` only when the report has out-of-sample results, the trial count, a `repaintCheck` result and at least 3 passing tests. `listableMissing` names what is missing. Nothing is listed for sale yet; the flag tells developers early whether a strategy would qualify for listing later.
 
 ## 2. Structure
@@ -35,7 +35,7 @@ One JSON document describes one backtest run. The Glot Studio report screen, the
 | `warnings`                                  | `GLT-` codes with a message (for example `GLT-W0201`, swap not modeled); 1.1: `count`, times the code fired (absent means 1)                                  |
 | `frames`                                    | Optional `FrameRef`s for trades and equity when the report travels over the Engine Protocol; a saved report file inlines `trades` instead                     |
 | `listable`, `listableMissing`               | §1 rule 5                                                                                                                                                     |
-| `generatedBy`                               | Engine version and time (the only field outside the run contract)                                                                                             |
+| `generatedBy`                               | Engine version and time (outside the run contract)                                                                                                            |
 
 ### 2.1 Run defaults (`data.defaults`, 1.1)
 
@@ -62,12 +62,12 @@ When bars of one run used different paths, `path` names the coarsest one (`bar` 
 
 The metric names and formulas are those of [`ml-and-testing.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/ml-and-testing.md) §6.8; this schema only fixes names and types: `netProfit`, `grossProfit`, `grossLoss` (money); `profitFactor`, `winRate`, `avgWinLossRatio`, `expectancyR`, `maxDrawdownPct`, `recoveryFactor`, `sharpe`, `sortino`, `ulcerIndex`, `cagr`, `calmar`, `timeInMarket` (number or `null`); `expectancyMoney`, `avgWin`, `avgLoss`, `maxDrawdown` (money); `trades`, `longestLosingStreak` (integers); `avgHoldingBars` (number). Sharpe and Sortino are `null` below 30 days (§6.8).
 
-## 4. Open questions for review
+## 4. Decided for 1.0
 
-- `listable` and `listableMissing` computed before anything can be sold.
-- Money as `{amount, currency}` objects with decimal strings.
-- A saved report file inlines trades; over the protocol they travel as an Arrow frame.
-- `data.path` names the coarsest path of the run rather than a count per path.
+- **`listable` is in the report before anything can be listed.** It costs nothing to compute and shows a developer early what is missing. It is a statement about evidence, never about profit.
+- **Money is an object with a decimal string.** A float would round, and an amount without its currency is ambiguous for accounts that are not in USD.
+- **A saved report inlines `trades`; over the Engine Protocol they may travel as a frame** (`frames`). A document needs neither: a report without both is valid and shows no trade list.
+- **`data.path` names the coarsest path of the run** rather than a count per path, so a report never claims a finer path than every bar had.
 
 ## 5. Versions
 

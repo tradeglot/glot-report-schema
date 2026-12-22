@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tradeglot.com/glot-report/1.0/glot-report.schema.json",
   "title": "Glot backtest report 1.1",
-  "description": "Draft 0.1. Validates glot-report 1.0 and 1.1 documents (1.1 only adds optional fields). Spec: spec/glot-report-1.0.md. In-sample and out-of-sample results are always both present (spec §18).",
+  "description": "Validates glot-report 1.0 and 1.1 documents (1.1 only adds optional fields). Spec: spec/glot-report-1.0.md. In-sample and out-of-sample results are always both present (spec §18).",
   "type": "object",
   "required": [
     "schema",
