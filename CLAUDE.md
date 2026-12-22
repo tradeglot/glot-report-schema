@@ -22,6 +22,7 @@ Open glot-report format (1.1, additive over 1.0): the spec, the JSON Schema, sam
 ## Rules
 
 - Change spec and schema in the same pull request; keep every example valid.
+- 1.0 and 1.1 are released: 1.x only adds, and every change goes in `CHANGELOG.md`.
 - Never weaken the honesty rules: both segments required, trials required, costs stated, money as decimal strings.
 - Example reports carry made-up numbers and must not read as a performance claim.
 - Public repository rules: no internal paths, records or plan details (`python3 scripts/check_public.py`).
